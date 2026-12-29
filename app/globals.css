@@ -75,8 +75,27 @@
   animation: fade-in-up 0.2s ease-out both;
 }
 
+/* Aviso de erro: desce do topo, barra encolhe da direita para a esquerda */
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, -140%); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to   { opacity: 0; transform: translate(-50%, -140%); }
+}
+@keyframes toast-bar {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+.toast-in  { animation: toast-in 0.3s ease-out both; }
+.toast-out { animation: toast-out 0.3s ease-in both; }
+.toast-bar { transform-origin: left center; animation: toast-bar linear both; }
+
 /* Suppress all animations when user prefers reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  .toast-in  { animation: none; transform: translate(-50%, 0); }
+  .toast-out { animation: none; transform: translate(-50%, 0); opacity: 0; }
   .radar-sweep-group { animation: none; }
   .radar-pulse       { animation: none; }
   .animate-in        { animation: none; }

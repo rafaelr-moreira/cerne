@@ -1,6 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+
+const TOAST_MS = 2000
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function WaitlistSection() {
   const [open, setOpen]           = useState(false)
@@ -8,8 +11,43 @@ export function WaitlistSection() {
   const [name, setName]           = useState('')
   const [email, setEmail]         = useState('')
 
+  // Permite que outras seções (ex.: Contato) abram o formulário
+  useEffect(() => {
+    function abrir() {
+      setOpen(true)
+      setTimeout(() => document.getElementById('proto-name')?.focus({ preventScroll: true }), 50)
+    }
+    window.addEventListener('cerne:abrir-lista', abrir)
+    return () => window.removeEventListener('cerne:abrir-lista', abrir)
+  }, [])
+
+  // Aviso de erro: aparece por TOAST_MS e some sozinho
+  const [toast, setToast] = useState<{ msg: string; id: number; leaving: boolean } | null>(null)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+
+  useEffect(() => {
+    const t = timers.current
+    return () => t.forEach(clearTimeout)
+  }, [])
+
+  function showToast(msg: string) {
+    timers.current.forEach(clearTimeout)
+    const id = Date.now()
+    setToast({ msg, id, leaving: false })
+    timers.current = [
+      setTimeout(() => setToast((c) => (c ? { ...c, leaving: true } : c)), TOAST_MS),
+      setTimeout(() => setToast(null), TOAST_MS + 300),
+    ]
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    const n = name.trim()
+    const m = email.trim()
+    if (!n && !m) return showToast('Preencha seu nome e seu e-mail.')
+    if (!n) return showToast('Preencha seu nome.')
+    if (!m) return showToast('Preencha seu e-mail.')
+    if (!EMAIL_OK.test(m)) return showToast('Confira o e-mail: ele precisa ter um @.')
     setSubmitted(true)
   }
 
@@ -36,7 +74,7 @@ export function WaitlistSection() {
               Quero testar
             </button>
           ) : (
-            <form onSubmit={handleSubmit} className="text-left space-y-4 animate-in">
+            <form onSubmit={handleSubmit} noValidate className="text-left space-y-4 animate-in">
               <div>
                 <label htmlFor="proto-name" className="block text-sm text-offwhite/80 mb-1.5">
                   Nome
@@ -77,6 +115,24 @@ export function WaitlistSection() {
           )}
         </div>
       </div>
+
+      {toast && (
+        <div
+          key={toast.id}
+          role="alert"
+          data-testid="toast-erro"
+          className={`${toast.leaving ? 'toast-out' : 'toast-in'} fixed top-20 left-1/2 z-[60] w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-xl bg-offwhite text-ink shadow-lg shadow-forest/30 border border-terracotta/30`}
+        >
+          <p className="px-4 py-3 text-sm leading-snug text-center">{toast.msg}</p>
+          <div className="h-1 bg-terracotta/15" aria-hidden="true">
+            <div
+              data-testid="toast-barra"
+              className="toast-bar h-full w-full bg-terracotta/70"
+              style={{ animationDuration: `${TOAST_MS}ms` }}
+            />
+          </div>
+        </div>
+      )}
     </section>
   )
 }

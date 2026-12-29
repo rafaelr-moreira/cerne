@@ -8,8 +8,10 @@ import { CycleSection }     from '@/components/sections/CycleSection'
 import { OriginSection }    from '@/components/sections/OriginSection'
 import { TrustSection }     from '@/components/sections/TrustSection'
 import { AudienceSection }  from '@/components/sections/AudienceSection'
+import { PricingSection }   from '@/components/sections/PricingSection'
 import { FaqSection }       from '@/components/sections/FaqSection'
 import { WaitlistSection }  from '@/components/sections/WaitlistSection'
+import { ContactSection }   from '@/components/sections/ContactSection'
 
 export default function HomePage() {
   return (
@@ -24,8 +26,10 @@ export default function HomePage() {
         <OriginSection />
         <TrustSection />
         <AudienceSection />
+        <PricingSection />
         <FaqSection />
         <WaitlistSection />
+        <ContactSection />
       </main>
       <Footer />
     </>

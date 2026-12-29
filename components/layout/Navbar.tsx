@@ -7,6 +7,7 @@ const navLinks = [
   { label: 'Como funciona', href: '#como-funciona' },
   { label: 'Radar',         href: '#radar' },
   { label: 'Para quem é',   href: '#para-quem' },
+  { label: 'Planos',        href: '#planos' },
   { label: 'Perguntas',     href: '#perguntas' },
 ]
 
@@ -111,7 +112,7 @@ export function Navbar() {
         ref={menuRef}
         aria-hidden={!menuOpen}
         className={`md:hidden bg-forest/95 backdrop-blur-sm border-t border-offwhite/10 overflow-hidden transition-all duration-200 ${
-          menuOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0'
+          menuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
